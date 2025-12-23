@@ -1,0 +1,28 @@
+.card p {
+  margin: 0;
+}
+
+.card h4 {
+  margin: 4px 0 6px;
+  color: #e8eef7;
+}
+
+.form-group .note {
+  color: #9fb4d1;
+  font-size: 12px;
+}
+
+.status {
+  min-height: 18px;
+}
+
+.warning {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 200, 97, 0.12);
+  border: 1px solid rgba(255, 200, 97, 0.25);
+}
+
+.inline-info .pill {
+  background: rgba(255, 255, 255, 0.05);
+}
