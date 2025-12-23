@@ -1,110 +1,142 @@
-# FHEVM Hardhat Template
+# Shadow AMM
 
-A Hardhat-based template for developing Fully Homomorphic Encryption (FHE) enabled Solidity smart contracts using the
-FHEVM protocol by Zama.
+Shadow AMM is a confidential Uniswap v2 style pool for ETH and cUSDC built on the Zama FHEVM stack. It delivers privacy-preserving swaps and liquidity provisioning with a transparent user experience, while keeping balances and amounts encrypted end-to-end.
 
-## Quick Start
+The repository includes production-ready contracts and a Vite + React frontend. Reads use viem, writes use ethers, and the UI can show encrypted balances with an explicit user-driven reveal.
 
-For detailed instructions see:
-[FHEVM Hardhat Quick Start Tutorial](https://docs.zama.ai/protocol/solidity-guides/getting-started/quick-start-tutorial)
+## What This Project Does
 
-### Prerequisites
+- Implements a Uniswap v2 compatible AMM for ETH and cUSDC
+- Initializes the pool with a 2000 cUSDC = 1 ETH reference price
+- Supports adding/removing liquidity and swapping in both directions
+- Protects user balances and amounts via FHE (fully homomorphic encryption)
+- Provides a frontend that displays encrypted balances and reveals the real balance on user action
 
-- **Node.js**: Version 20 or higher
-- **npm or yarn/pnpm**: Package manager
+## Problems This Solves
 
-### Installation
+- **On-chain privacy**: swap amounts and balances remain encrypted, reducing information leakage
+- **DeFi front-running risk**: encrypted state reduces visibility into user intent
+- **User trust**: a clear "decrypt to reveal" flow gives users control over what they see
+- **Full-stack parity**: contracts, tasks, tests, and UI are aligned around the same AMM rules
+- **Developer clarity**: a single repo with reproducible tasks, tests, and deployment scripts
 
-1. **Install dependencies**
+## Advantages
 
-   ```bash
-   npm install
-   ```
+- **Confidential state** via Zama FHEVM
+- **Uniswap v2 behavior** with familiar x*y=k mechanics
+- **Deterministic pool pricing** via initial 2000 cUSDC = 1 ETH seed
+- **Strict tooling separation**: viem for reads, ethers for writes
+- **No Tailwind**: custom styling without Tailwind or utility CSS
+- **No localstorage and no frontend env vars**: the UI is deterministic and avoids hidden config
 
-2. **Set up environment variables**
+## Tech Stack
 
-   ```bash
-   npx hardhat vars set MNEMONIC
+- **Smart contracts**: Solidity on Hardhat
+- **Privacy layer**: Zama FHEVM + relayer flow (see `docs/`)
+- **Frontend**: React + Vite + viem + ethers + RainbowKit
+- **Testing**: Hardhat test suite
+- **Task automation**: Hardhat tasks for minting, liquidity, and swaps
+- **Package management**: npm
 
-   # Set your Infura API key for network access
-   npx hardhat vars set INFURA_API_KEY
+## Architecture Overview
 
-   # Optional: Set Etherscan API key for contract verification
-   npx hardhat vars set ETHERSCAN_API_KEY
-   ```
+1. **Contracts** implement the AMM core, cUSDC token, and confidential accounting.
+2. **Tasks** wrap common flows such as minting, adding liquidity, and swapping.
+3. **Deploy scripts** target local Hardhat and Sepolia, using only private keys.
+4. **Frontend** reads state via viem, submits writes via ethers, and performs the decrypt flow.
 
-3. **Compile and test**
-
-   ```bash
-   npm run compile
-   npm run test
-   ```
-
-4. **Deploy to local network**
-
-   ```bash
-   # Start a local FHEVM-ready node
-   npx hardhat node
-   # Deploy to local network
-   npx hardhat deploy --network localhost
-   ```
-
-5. **Deploy to Sepolia Testnet**
-
-   ```bash
-   # Deploy to Sepolia
-   npx hardhat deploy --network sepolia
-   # Verify contract on Etherscan
-   npx hardhat verify --network sepolia <CONTRACT_ADDRESS>
-   ```
-
-6. **Test on Sepolia Testnet**
-
-   ```bash
-   # Once deployed, you can run a simple test on Sepolia.
-   npx hardhat test --network sepolia
-   ```
-
-## 📁 Project Structure
+## Repository Layout
 
 ```
-fhevm-hardhat-template/
-├── contracts/           # Smart contract source files
-│   └── FHECounter.sol   # Example FHE counter contract
-├── deploy/              # Deployment scripts
-├── tasks/               # Hardhat custom tasks
-├── test/                # Test files
-├── hardhat.config.ts    # Hardhat configuration
-└── package.json         # Dependencies and scripts
+.
+├── contracts/           # AMM + cUSDC contracts
+├── deploy/              # hardhat-deploy scripts
+├── deployments/sepolia  # ABIs for frontend consumption
+├── tasks/               # AMM tasks (mint, swap, liquidity)
+├── test/                # Shadow AMM tests
+└── home/                # Vite + React frontend
 ```
 
-## 📜 Available Scripts
+## Requirements
 
-| Script             | Description              |
-| ------------------ | ------------------------ |
-| `npm run compile`  | Compile all contracts    |
-| `npm run test`     | Run all tests            |
-| `npm run coverage` | Generate coverage report |
-| `npm run lint`     | Run linting checks       |
-| `npm run clean`    | Clean build artifacts    |
+- Node.js 20+
+- npm
 
-## 📚 Documentation
+## Setup and Usage
 
-- [FHEVM Documentation](https://docs.zama.ai/fhevm)
-- [FHEVM Hardhat Setup Guide](https://docs.zama.ai/protocol/solidity-guides/getting-started/setup)
-- [FHEVM Testing Guide](https://docs.zama.ai/protocol/solidity-guides/development-guide/hardhat/write_test)
-- [FHEVM Hardhat Plugin](https://docs.zama.ai/protocol/solidity-guides/development-guide/hardhat)
+### 1) Install Dependencies
 
-## 📄 License
+```bash
+npm install
+```
+
+### 2) Configure `.env`
+
+The deployment uses a private key only. Mnemonics are not used.
+
+```
+PRIVATE_KEY=<sepolia deployer private key>
+INFURA_API_KEY=<infura project key>
+ETHERSCAN_API_KEY=<optional for verification>
+```
+
+### 3) Compile and Test Locally
+
+```bash
+npm run compile
+npx hardhat test
+```
+
+### 4) Deploy Locally
+
+```bash
+npx hardhat deploy --network hardhat
+```
+
+### 5) Deploy to Sepolia
+
+```bash
+npx hardhat deploy --network sepolia
+```
+
+ABIs are generated under `deployments/sepolia`. The frontend must use those ABIs and addresses.
+
+### 6) Frontend (home/)
+
+```bash
+cd home
+npm install
+npm run dev   # or npm run build
+```
+
+Frontend rules:
+
+- Connects to Sepolia only (no localhost network)
+- Uses viem for reads and ethers for writes
+- No localstorage usage
+- No environment variables
+- No JSON files in the frontend codebase
+
+## Useful Commands
+
+| Script                          | Description                           |
+| ------------------------------- | ------------------------------------- |
+| `npm run compile`               | Compile contracts                     |
+| `npx hardhat test`              | Run contract tests                    |
+| `npx hardhat deploy`            | Deploy to selected network            |
+| `npx hardhat amm:mint`          | Mint cUSDC test funds                 |
+| `npx hardhat amm:add-liquidity` | Provide ETH/cUSDC liquidity           |
+| `cd home && npm run build`      | Build the frontend                    |
+
+## Future Roadmap
+
+- Add more confidential pools beyond ETH and cUSDC
+- Expand UX for liquidity positions and fee breakdowns
+- Add richer swap routing UI and slippage controls
+- Add hardened security reviews and fuzz testing coverage
+- Integrate richer analytics that preserve privacy
+- Prepare for mainnet deployment once FHEVM support is available
+
+## License
 
 This project is licensed under the BSD-3-Clause-Clear License. See the [LICENSE](LICENSE) file for details.
-
-## 🆘 Support
-
-- **GitHub Issues**: [Report bugs or request features](https://github.com/zama-ai/fhevm/issues)
-- **Documentation**: [FHEVM Docs](https://docs.zama.ai)
-- **Community**: [Zama Discord](https://discord.gg/zama)
-
----
-
-**Built with ❤️ by the Zama team**
