@@ -5,13 +5,21 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   const { deployer } = await hre.getNamedAccounts();
   const { deploy } = hre.deployments;
 
-  const deployedFHECounter = await deploy("FHECounter", {
+  const cusdc = await deploy("ERC7984USDC", {
     from: deployer,
     log: true,
   });
 
-  console.log(`FHECounter contract: `, deployedFHECounter.address);
+  const amm = await deploy("ShadowAMM", {
+    from: deployer,
+    log: true,
+    args: [cusdc.address],
+  });
+
+  console.log(`ERC7984USDC: ${cusdc.address}`);
+  console.log(`ShadowAMM: ${amm.address}`);
 };
+
 export default func;
-func.id = "deploy_fheCounter"; // id required to prevent reexecution
-func.tags = ["FHECounter"];
+func.id = "deploy_shadow_amm"; // id required to prevent reexecution
+func.tags = ["ShadowAMM"];
